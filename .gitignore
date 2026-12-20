@@ -1,0 +1,11 @@
+# Herd data stays on the farm PC, never in git
+data/
+*.xlsx
+*.xls
+*.csv
+*.pdf
+out/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/

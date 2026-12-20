@@ -1,0 +1,66 @@
+# Bull Tinder
+
+Match every cow and heifer in the herd to an AI bull, using ICBF HerdPlus
+exports (EBI, genomics, pedigree, milk recording) and the ICBF Active Bull
+Lists, to maximise the profit of the next generation.
+
+This first step is the **data loaders**: they read the HerdPlus `.xlsx`
+exports and join them into one clean table per subject. Mating selection
+comes next.
+
+## Use
+
+```bash
+pip install -e .
+python -m bulltinder load "C:\Users\me\OneDrive\Claude\bulltinder" --out out
+```
+
+```python
+from bulltinder import load_herd
+herd = load_herd("path/to/exports")
+herd.females      # one row per female to breed
+herd.dairy_bulls  # ICBF Dairy Active Bull List
+print(herd.summary())
+```
+
+Herd data never goes in this repo (`.gitignore` blocks `.xlsx`, `.csv`, `.pdf`).
+
+## Exports it reads
+
+Files are found by name; HerdPlus appends the export date and the newest file wins.
+
+| Export | Key | Used for |
+|---|---|---|
+| EBI Profile (required) | `ebi` | Base list of females, EBI and sub-indexes, dam, sire |
+| Pedigree Herd Profile (required) | `pedigree` | Breed %, MGS, all animals incl. males |
+| ICBF Dairy Active Bull List (required) | `dairy_bulls` | Dairy bull proofs |
+| ICBF Beef Active Bull List | `beef_bulls` | Beef bulls and DBI |
+| C.O.W. Profile | `cow` | Cow's Own Worth, pregnancy, cull flag |
+| Current / Lifetime Milk Recording | `current_milk`, `lifetime_milk` | Yields (to date and 305-day) |
+| Milk Recording SCC | `scc` | SCC history (long table `scc_tests`) |
+| Genomic Herd Profile (lethal, milk, myostatin, unwanted) | `genomic_*` | Recessive carriers, kappa casein, polled |
+| Genomic Parentage Results | `parentage` | DNA-verified dam and sire |
+| All KPI Data, co-op Milk Production | `kpi`, `coop` | Herd benchmarks |
+
+## Data model
+
+* `females`: one row per female with an EBI. `animal_id` is the tag as
+  `IE` + 12 digits (HerdPlus writes the same tag as `372…` or `IE…`). `jumbo`
+  is the herd number as text. `mating_group` is `cow`, `first_calver`
+  (lactation 0 but over 20 months at breeding start, so she calves before the
+  season) or `maiden_heifer`. `recessive_carrier_of` lists the recessive
+  conditions she carries.
+* `dairy_bulls`, `beef_bulls`: one row per bull, keyed by AI `code`.
+* `animals`: the full pedigree export. `scc_tests`, `parentage`, `kpis`.
+
+Genomic values are allele counts (0 free, 1 carrier, 2 homozygous); missing
+means no result or not on that chip.
+
+## Tests
+
+```bash
+pip install -e .[test]
+pytest
+```
+
+The tests build small made-up exports with the same layout as the real ones.
