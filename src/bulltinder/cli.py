@@ -17,7 +17,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, help="Write the clean tables as CSV to this folder")
     p.add_argument("--breeding-start", type=date.fromisoformat,
                    help="Start of the breeding season, YYYY-MM-DD (default: next 20 April)")
+    a = sub.add_parser("app", help="Open the breeding planner in your browser")
+    a.add_argument("folder", nargs="?", default="", help="Folder holding the HerdPlus exports")
     args = parser.parse_args(argv)
+
+    if args.command == "app":
+        return run_app(args.folder)
 
     herd = load_herd(args.folder, breeding_start=args.breeding_start)
     print("Exports found:")
@@ -38,6 +43,18 @@ def main(argv: list[str] | None = None) -> int:
                 df.to_csv(args.out / f"{name}.csv", index=False)
         print(f"\nWrote {len(tables)} tables to {args.out}")
     return 0
+
+
+def run_app(folder: str = "") -> int:
+    """Start the Streamlit planner."""
+    import subprocess
+    import sys
+
+    app = Path(__file__).with_name("app.py")
+    cmd = [sys.executable, "-m", "streamlit", "run", str(app), "--"]
+    if folder:
+        cmd += ["--folder", folder]
+    return subprocess.call(cmd)
 
 
 if __name__ == "__main__":

@@ -4,11 +4,41 @@ Match every cow and heifer in the herd to an AI bull, using ICBF HerdPlus
 exports (EBI, genomics, pedigree, milk recording) and the ICBF Active Bull
 Lists, to maximise the profit of the next generation.
 
-This first step is the **data loaders**: they read the HerdPlus `.xlsx`
-exports and join them into one clean table per subject. Mating selection
-comes next.
+## Breeding planner app
 
-## Use
+**On Windows:** install Python from python.org (tick "Add python.exe to PATH"),
+then double-click `start_bulltinder.bat`. It installs what it needs and opens
+the planner in your browser, reading the exports in
+`%USERPROFILE%\OneDrive\Claude\bulltinder` (edit the `.bat` if they move).
+
+Or from a terminal:
+
+```bash
+pip install -e .
+bulltinder app "C:\Users\me\OneDrive\Claude\bulltinder"
+```
+
+Set the target number of replacement heifers, AI start dates and weeks for
+maiden heifers and cows, submission and conception rates, sexed or
+conventional semen, and the bull-team rules in the sidebar. The planner:
+
+1. Leaves out females under the minimum age (default 15 months at their AI
+   start) and, optionally, cull-flagged and high-SCC cows.
+2. Ranks the rest by EBI (optionally plus a weight on C.O.W.) and puts the
+   best on dairy AI until the expected replacement heifers reach the target.
+   The rest go to beef AI.
+3. Estimates straws with repeats: in each 3-week cycle open females are
+   served at the submission rate and hold at the conception rate. Expected
+   heifers = in calf to AI x heifer calf % x calves that reach the herd.
+4. Picks a team of dairy bulls (best EBI within calving-ease limits, at most
+   N sons per sire, a minimum number of heifer-safe bulls) and gives each
+   female the best team bull she isn't related to, with a cap per bull.
+   Beef bulls are picked on DBI.
+
+Relatedness is screened from pedigree only (sire and MGS) and bull carrier
+status isn't in the bull list, so carrier females are flagged to check.
+
+## Data loaders
 
 ```bash
 pip install -e .
